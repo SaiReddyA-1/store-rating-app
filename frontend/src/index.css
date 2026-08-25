@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens taken from onefinops.com.
+
+  The source site is a flat, borderless-shadow system: white and zinc surfaces,
+  hairline zinc borders instead of drop shadows, 6px radii, a near black used
+  for primary buttons, and a vermillion accent applied sparingly. The neutral
+  ramp is Tailwind zinc, so only the brand ramp and a couple of semantic
+  colours need declaring here.
+*/
+@theme {
+  --color-brand-50: #fef4f2;
+  --color-brand-100: #fee3de;
+  --color-brand-200: #fdc9bf;
+  --color-brand-300: #faa392;
+  --color-brand-400: #f27055;
+  --color-brand-500: #df2b18; /* primary accent, oklch(0.585 0.216 30.52) */
+  --color-brand-600: #c3240f;
+  --color-brand-700: #a11e0d;
+
+  --color-ink: #09090b;
+  --color-ink-soft: #18181b;
+  --color-muted: #71717b;
+  --color-line: #e4e4e7;
+  --color-line-soft: #f4f4f5;
+  --color-surface: #ffffff;
+  --color-surface-2: #fafafa;
+  --color-surface-3: #f4f4f5;
+
+  --color-star: #f0b100;
+  --color-danger: #e7000b;
+  --color-success: #00a63e;
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-surface-2 text-ink font-sans antialiased;
+  }
+
+  /* The brand accent as the focus ring, matching the source site. */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+}
+
+/*
+  Registered as a utility rather than a plain class so the variants below can
+  @apply it. Tailwind v4 only lets @apply reference real utilities, not other
+  classes declared in @layer components.
+*/
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium
+         transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  /* Buttons: dark primary, hairline secondary, no shadows anywhere. */
+  .btn-primary {
+    @apply btn bg-ink-soft text-white hover:bg-ink;
+  }
+  .btn-brand {
+    @apply btn bg-brand-500 text-white hover:bg-brand-600;
+  }
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-ink hover:bg-surface-3;
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-surface-3 hover:text-ink;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-[13px];
+  }
+
+  .card {
+    @apply rounded-md border border-line bg-surface;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink
+           placeholder:text-zinc-400 focus:border-ink focus:outline-none;
+  }
+  .input-error {
+    @apply border-danger focus:border-danger;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  /* Shared table shell so the three data tables stay visually identical. */
+  .table-wrap {
+    @apply w-full overflow-x-auto;
+  }
+  .data-table {
+    @apply w-full min-w-[720px] border-collapse text-sm;
+  }
+  .data-table thead th {
+    @apply border-b border-line bg-surface-3 px-4 py-3 text-left text-xs font-semibold
+           uppercase tracking-wide text-muted;
+  }
+  .data-table tbody td {
+    @apply border-b border-line px-4 py-3 align-middle text-ink;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr:hover {
+    @apply bg-surface-2;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "store-rating-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Store rating platform with role based access control. Roxiler Systems FullStack Intern Coding Challenge.",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch backend/src/server.js",
+    "dev:web": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "postinstall": "prisma generate --schema=backend/prisma/schema.prisma",
+    "db:push": "prisma db push --schema=backend/prisma/schema.prisma",
+    "db:studio": "prisma studio --schema=backend/prisma/schema.prisma",
+    "db:seed": "node backend/prisma/seed.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

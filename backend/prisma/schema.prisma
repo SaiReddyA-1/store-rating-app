@@ -1,0 +1,68 @@
+// Store rating platform schema.
+//
+// Three entities: User, Store, Rating.
+//   User  1 --- 0..1 Store    a store owner owns at most one store
+//   User  1 --- *    Rating   a normal user submits many ratings
+//   Store 1 --- *    Rating   a store receives many ratings
+//
+// The composite unique on Rating is what keeps "one rating per user per store"
+// true at the database level, so submitting and modifying a rating collapse
+// into a single upsert.
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // Neon pooled connection, used at runtime
+  directUrl = env("DIRECT_URL")   // Neon direct connection, used by db push
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"] // native for Windows dev, rhel for Vercel
+}
+
+enum Role {
+  ADMIN
+  NORMAL_USER
+  STORE_OWNER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(60)
+  email     String   @unique
+  password  String
+  address   String   @db.VarChar(400)
+  role      Role     @default(NORMAL_USER)
+  store     Store?
+  ratings   Rating[]
+  createdAt DateTime @default(now())
+
+  @@index([role])
+}
+
+model Store {
+  id        String   @id @default(uuid())
+  name      String   @db.VarChar(60)
+  email     String   @unique
+  address   String   @db.VarChar(400)
+  ownerId   String   @unique
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ratings   Rating[]
+  createdAt DateTime @default(now())
+
+  @@index([name])
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  value     Int // constrained to 1..5 by validation middleware
+  userId    String
+  storeId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, storeId]) // one rating per user per store
+  @@index([storeId])
+}
