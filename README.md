@@ -50,11 +50,20 @@ Built for the Roxiler Systems FullStack Intern Coding Challenge.
 
 ### Store Owner
 
+- Register directly from the signup page by choosing the "I run a store" account type, or be created by an administrator
 - Log in and update the password
+- Create their own store profile, which goes live immediately with no approval step
+- Edit that profile later, so the name, email and address stay current
 - Dashboard showing the average rating of the store they manage
 - Table of the users who rated the store, with each rating and when it was last changed
 - Sorting on that table
 - Log out
+
+### Two ways a store gets listed
+
+The brief asks for stores to be added by the administrator, and that path is fully implemented on the admin stores page. Store owners can also list their own store from their dashboard, which saves an administrator from doing data entry for every new business.
+
+Both routes write the same row, so a self created store is immediately visible in the user listing, searchable by name and address, rateable, and present in the admin store table with its owner and rating attached. There is deliberately no approval queue.
 
 ---
 
@@ -180,11 +189,14 @@ The whole application deploys as **one** Vercel project. The Vite build is serve
 
 ### How the routing works
 
-`vercel.json` declares one rewrite:
+`vercel.json` declares two rewrites:
 
 ```json
-{ "source": "/api/(.*)", "destination": "/api" }
+{ "source": "/api/(.*)", "destination": "/api" },
+{ "source": "/(.*)", "destination": "/index.html" }
 ```
+
+The second is the SPA fallback, so a deep link like `/admin/users` reaches React Router instead of returning a 404.
 
 Without it, `api/index.js` would only answer the bare `/api` path. The rewrite funnels every `/api/*` request into that single function, where Express handles its own routing. Vercel applies rewrites only after a filesystem lookup misses, so static assets are unaffected, and the `vite` framework preset supplies the SPA fallback for client side routes.
 
@@ -253,7 +265,7 @@ All routes are prefixed with `/api`. Every route except signup, login and health
 
 | Method | Path | Access | Purpose |
 | --- | --- | --- | --- |
-| POST | `/auth/signup` | Public | Register. Always creates a normal user. |
+| POST | `/auth/signup` | Public | Register. Accepts a `role` of `NORMAL_USER` or `STORE_OWNER`. `ADMIN` is rejected. |
 | POST | `/auth/login` | Public | Single login for all three roles. |
 | GET | `/auth/me` | Any signed in role | Restores the session after a page refresh. |
 | PATCH | `/auth/update-password` | Any signed in role | Verifies the current password first. |
@@ -282,6 +294,8 @@ All routes are prefixed with `/api`. Every route except signup, login and health
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/owner/dashboard` | The owner store, its average rating, and everyone who rated it |
+| POST | `/owner/store` | Create the store this owner manages. One per owner. |
+| PATCH | `/owner/store` | Edit that store profile |
 
 ---
 
@@ -291,7 +305,8 @@ All routes are prefixed with `/api`. Every route except signup, login and health
 - **Rating sorting happens in memory.** An average is a computed aggregate rather than a stored column. Unrated stores sink to the bottom in both directions instead of being treated as zero.
 - **Password hashes never leave the server.** Every controller selects explicit fields rather than returning the whole record.
 - **Login failures are deliberately vague.** A wrong email and a wrong password produce the same message, so the endpoint cannot be used to discover which addresses are registered.
-- **Signup cannot mint an administrator.** The role is hard coded server side and any role supplied in the request body is ignored. Only an existing administrator can create privileged accounts.
+- **Signup cannot mint an administrator.** Public registration accepts only `NORMAL_USER` or `STORE_OWNER`. A request asking for `ADMIN` is rejected outright by validation, and the controller narrows the value a second time before it reaches the database. Only an existing administrator can create privileged accounts.
+- **A store owner owns at most one store.** The unique `ownerId` enforces it in the schema, and both the admin and the self service paths check first so a second attempt returns a clear conflict rather than a raw constraint error.
 - **Every store needs an owner.** The Add Store form lists only store owners who do not already manage one. If that list is empty it points the administrator at the users page to create one first.
 - **The Prisma client is cached on `globalThis`.** Both `node --watch` in development and warm serverless containers on Vercel would otherwise open a new connection pool on each reload and exhaust the database connection limit.
 - **Design.** The interface follows a flat system: white and zinc surfaces, hairline borders instead of drop shadows, 6px radii, a near black for primary actions and a vermillion accent used sparingly. Tokens live at the top of `frontend/src/index.css`.
@@ -302,5 +317,6 @@ All routes are prefixed with `/api`. Every route except signup, login and health
 
 Verified end to end against a live database before deployment:
 
-- 79 automated API checks covering validation, authentication, role based access control, filtering, sorting, the rating upsert and the password update flow
+- 110 automated API checks: 79 covering validation, authentication, role based access control, filtering, sorting, the rating upsert and the password update flow, plus 31 covering store owner signup, self service store creation and editing, visibility of a new store to normal users, and access control on the new endpoints
 - A manual walkthrough of all three roles in the browser, confirming search by name and address, submitting and modifying a rating, both sort directions on every table, the role filter, the redirect that pushes a normal user away from an administrator route, and session survival across a page refresh
+- A manual walkthrough of the full store owner journey: registering as a store owner, creating the store profile, then finding and rating that new store from a normal user account

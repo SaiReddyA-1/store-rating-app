@@ -51,14 +51,28 @@ const passwordRule = (field = 'password') =>
     .matches(/^(?=.*[A-Z])(?=.*[!@#$%^&*])/)
     .withMessage('Password must contain at least one uppercase letter and one special character.');
 
-/** Public signup. Role is forced to NORMAL_USER in the controller. */
+/**
+ * Public signup. A visitor may register either to rate stores or to run one,
+ * so role is accepted but narrowed to those two. The controller re-checks it,
+ * because no public route may ever mint an administrator.
+ */
 export const validateRegister = [
   nameRule(),
   addressRule,
   emailRule(),
   passwordRule(),
+  body('role')
+    .optional()
+    .isIn(['NORMAL_USER', 'STORE_OWNER'])
+    .withMessage('You can register either as a normal user or as a store owner.'),
   handleValidation,
 ];
+
+/**
+ * A store owner creating or editing their own store profile. Same field rules
+ * as the admin form minus ownerId, which comes from the signed in user.
+ */
+export const validateStoreProfile = [nameRule(), addressRule, emailRule(), handleValidation];
 
 /** Admin creating a user of any role. */
 export const validateCreateUser = [

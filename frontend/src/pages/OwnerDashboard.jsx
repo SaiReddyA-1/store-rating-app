@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Star, Store as StoreIcon, Users } from 'lucide-react';
+import { Pencil, Star, Store as StoreIcon, Users } from 'lucide-react';
 import api, { errorMessage } from '../api/axiosInstance.js';
+import Modal from '../components/Modal.jsx';
 import SortableTable from '../components/SortableTable.jsx';
 import StarRating from '../components/StarRating.jsx';
+import StoreProfileForm from '../components/StoreProfileForm.jsx';
 import { Alert, EmptyState, PageLoader, StatCard } from '../components/ui.jsx';
 
 const formatDate = (value) =>
@@ -17,6 +19,8 @@ export default function OwnerDashboard() {
   const [sort, setSort] = useState({ sortBy: 'updatedAt', order: 'desc' });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editOpen, setEditOpen] = useState(false);
+  const [banner, setBanner] = useState('');
 
   const fetchDashboard = useCallback(async () => {
     setLoading(true);
@@ -78,28 +82,56 @@ export default function OwnerDashboard() {
 
   const store = data?.store;
 
+  const onSaved = (message) => {
+    setBanner(message);
+    setEditOpen(false);
+    fetchDashboard();
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="mb-6">
-        <h1 className="text-xl font-semibold tracking-tight text-ink">
-          {store ? store.name : 'Store dashboard'}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          {store ? store.address : 'Your store performance at a glance.'}
-        </p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-ink">
+            {store ? store.name : 'Store dashboard'}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {store ? store.address : 'Your store performance at a glance.'}
+          </p>
+        </div>
+        {store && (
+          <button type="button" onClick={() => setEditOpen(true)} className="btn-secondary">
+            <Pencil className="h-3.5 w-3.5" />
+            Edit store profile
+          </button>
+        )}
       </div>
 
+      <Alert kind="success" className="mb-4">
+        {banner}
+      </Alert>
       <Alert kind="error" className="mb-4">
         {error}
       </Alert>
 
+      {/*
+        A store owner can list their own store rather than waiting for an
+        administrator to do it. There is no approval step: the store is live
+        and rateable the moment it is created.
+      */}
       {!store && !loading && (
-        <div className="card">
-          <EmptyState
-            icon={StoreIcon}
-            title="No store assigned yet"
-            description="An administrator has not linked a store to your account. Once they do, its ratings will appear here."
-          />
+        <div className="card mx-auto max-w-lg p-6">
+          <div className="mb-5 text-center">
+            <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-brand-50">
+              <StoreIcon className="h-5 w-5 text-brand-500" aria-hidden="true" />
+            </span>
+            <h2 className="text-base font-semibold text-ink">Set up your store</h2>
+            <p className="mt-1 text-sm text-muted">
+              Add your store details and it goes live straight away, ready for customers to find and
+              rate.
+            </p>
+          </div>
+          <StoreProfileForm onSaved={onSaved} />
         </div>
       )}
 
@@ -147,6 +179,30 @@ export default function OwnerDashboard() {
           </div>
         </>
       )}
+
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Edit store profile"
+        description="Update the details customers see when they search for your store."
+        footer={
+          <>
+            <button type="button" onClick={() => setEditOpen(false)} className="btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" form="edit-store-form" className="btn-primary">
+              Save changes
+            </button>
+          </>
+        }
+      >
+        <StoreProfileForm
+          store={store}
+          formId="edit-store-form"
+          showSubmit={false}
+          onSaved={onSaved}
+        />
+      </Modal>
     </div>
   );
 }

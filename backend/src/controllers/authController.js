@@ -22,9 +22,18 @@ const issueToken = (user) =>
     { expiresIn: TOKEN_TTL }
   );
 
-/** POST /api/auth/signup. Public registration, always a normal user. */
+/**
+ * POST /api/auth/signup
+ *
+ * Public registration. A visitor can join either to rate stores or to list
+ * one of their own, so STORE_OWNER is allowed here. ADMIN never is: anything
+ * other than the two permitted values silently falls back to NORMAL_USER, so
+ * a crafted request body cannot escalate privileges.
+ */
 export const signup = async (req, res) => {
   const { name, email, password, address } = req.body;
+  const role = req.body.role === 'STORE_OWNER' ? 'STORE_OWNER' : 'NORMAL_USER';
+
   try {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -37,7 +46,7 @@ export const signup = async (req, res) => {
         email,
         address: address.trim(),
         password: await bcrypt.hash(password, SALT_ROUNDS),
-        role: 'NORMAL_USER', // signup can never mint an admin
+        role,
       },
       select: publicUserFields,
     });
