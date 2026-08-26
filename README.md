@@ -4,6 +4,205 @@ A full stack store rating platform. Registered users browse stores and submit ra
 
 Built for the Roxiler Systems FullStack Intern Coding Challenge.
 
+**Live app:** [roxiler-storerate.vercel.app](https://roxiler-storerate.vercel.app/login)
+**Repository:** [github.com/SaiReddyA-1/store-rating-app](https://github.com/SaiReddyA-1/store-rating-app)
+
+Demo credentials are one click away on the login page, or see [Demo accounts](#demo-accounts) below.
+
+---
+
+## Screenshots
+
+<table>
+<tr>
+<td width="33%">
+
+**Login**
+<img src="docs/screenshots/01-login.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Sign up, choose account type**
+<img src="docs/screenshots/02-register.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Admin, dashboard**
+<img src="docs/screenshots/03-admin-dashboard.png" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="33%">
+
+**Admin, users (filter and sort)**
+<img src="docs/screenshots/04-admin-users.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Admin, add user**
+<img src="docs/screenshots/05-admin-add-user-modal.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Admin, user detail (store owner rating)**
+<img src="docs/screenshots/06-admin-user-detail.png" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="33%">
+
+**Admin, stores**
+<img src="docs/screenshots/07-admin-stores.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Admin, add store**
+<img src="docs/screenshots/08-admin-add-store-modal.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Normal user, store list and search**
+<img src="docs/screenshots/09-user-store-list.png" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="33%">
+
+**Normal user, submit or change a rating**
+<img src="docs/screenshots/10-user-star-rating.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Update password (any role)**
+<img src="docs/screenshots/11-update-password.png" width="100%">
+
+</td>
+<td width="33%">
+
+**Store owner, dashboard**
+<img src="docs/screenshots/12-owner-dashboard.png" width="100%">
+
+</td>
+</tr>
+<tr>
+<td width="33%">
+
+**Store owner, self service store setup**
+<img src="docs/screenshots/13-owner-store-setup.png" width="100%">
+
+</td>
+<td width="33%"></td>
+<td width="33%"></td>
+</tr>
+</table>
+
+---
+
+## Requirements checklist
+
+The assignment brief in one column, what was built in the other. Every bullet in the original brief is accounted for.
+
+### Objective and roles
+
+| Brief requirement | Status | Where |
+| --- | --- | --- |
+| Users submit ratings from 1 to 5 for registered stores | Done | `POST /stores/:storeId/rate`, validated `isInt({ min: 1, max: 5 })` |
+| A single login system for all users | Done | One `POST /auth/login`, JWT carries the role, [Login.jsx](frontend/src/pages/Login.jsx) is the only sign in form |
+| Functionality differs by role after login | Done | `authorizeRoles()` middleware server side, `<ProtectedRoute allowedRoles>` client side |
+| Normal users can sign up through a registration page | Done | `POST /auth/signup`, [Register.jsx](frontend/src/pages/Register.jsx) |
+| Three roles: System Administrator, Normal User, Store Owner | Done | `Role` enum in `schema.prisma` |
+
+### System Administrator
+
+| Brief requirement | Status | Where |
+| --- | --- | --- |
+| Add new stores, normal users, and admin users | Done | `POST /admin/users` (any role), `POST /admin/stores` |
+| Dashboard: total users, total stores, total ratings | Done | `GET /admin/dashboard-stats`, [AdminDashboard.jsx](frontend/src/pages/AdminDashboard.jsx) |
+| Add users with Name, Email, Password, Address | Done | Add User modal in [AdminUsers.jsx](frontend/src/pages/AdminUsers.jsx) |
+| View store list: Name, Email, Address, Rating | Done | `GET /admin/stores`, [AdminStores.jsx](frontend/src/pages/AdminStores.jsx) |
+| View user list: Name, Email, Address, Role | Done | `GET /admin/users`, [AdminUsers.jsx](frontend/src/pages/AdminUsers.jsx) |
+| Filter every listing by Name, Email, Address, Role | Done | Query params on both list endpoints, filter bar on both pages |
+| View user detail; show Rating when the user is a Store Owner | Done | `GET /admin/users/:id`, [AdminUserDetail.jsx](frontend/src/pages/AdminUserDetail.jsx) |
+| Log out | Done | `Navbar.jsx`, clears the token and redirects to `/login` |
+
+### Normal User
+
+| Brief requirement | Status | Where |
+| --- | --- | --- |
+| Sign up and log in | Done | `POST /auth/signup`, `POST /auth/login` |
+| Signup fields: Name, Email, Address, Password | Done | [Register.jsx](frontend/src/pages/Register.jsx) |
+| Update password after logging in | Done | `PATCH /auth/update-password`, [UpdatePassword.jsx](frontend/src/pages/UpdatePassword.jsx) |
+| View list of all registered stores | Done | `GET /stores`, [UserStoreList.jsx](frontend/src/pages/UserStoreList.jsx) |
+| Search stores by Name and Address | Done | `search` query param, matched with `OR` against both columns |
+| Store listing shows Name, Address, Overall Rating, own Submitted Rating | Done | `overallRating` and `userSubmittedRating` on every row returned by `GET /stores` |
+| Option to submit a rating | Done | `StarRating.jsx`, `POST /stores/:storeId/rate` |
+| Option to modify a submitted rating | Done | Same endpoint, an `upsert` on the existing row |
+| Log out | Done | `Navbar.jsx` |
+
+### Store Owner
+
+| Brief requirement | Status | Where |
+| --- | --- | --- |
+| Log in | Done | Same single login endpoint |
+| Update password | Done | Same `PATCH /auth/update-password` |
+| Dashboard: users who rated their store | Done | `GET /owner/dashboard`, [OwnerDashboard.jsx](frontend/src/pages/OwnerDashboard.jsx) |
+| Dashboard: average rating of their store | Done | `averageOf()` in `backend/src/utils/query.js` |
+| Log out | Done | `Navbar.jsx` |
+
+### Form validations
+
+| Field | Brief rule | Enforced where |
+| --- | --- | --- |
+| Name | 20 to 60 characters | `validateInput.js` server side, `validators.js` client side |
+| Address | Up to 400 characters | Same, both sides |
+| Password | 8 to 16 characters, 1 uppercase, 1 special character | Same, both sides |
+| Email | Standard email format | `express-validator`'s `isEmail()`, `type="email"` plus a client regex |
+| Rating | Integer 1 to 5 | `isInt({ min: 1, max: 5 })`, and the star input can only emit those five values |
+
+### Additional notes
+
+| Brief requirement | Status | Where |
+| --- | --- | --- |
+| Every table supports ascending and descending sorting | Done | `SortableTable.jsx` is shared by all four tables (admin users, admin stores, user stores, owner ratings); `sortBy` / `order` query params, whitelisted server side |
+| Best practices, frontend and backend | Done | See [Design decisions](#design-decisions-and-trade-offs) below |
+| Database schema follows best practices | Done | See [Database schema](#database-schema) below |
+
+---
+
+## Design decisions and trade-offs
+
+**Why Express, Prisma, and Postgres.** The reference material supplied with the brief specified this exact stack (Express, Prisma, JWT, bcryptjs, express-validator, React, Tailwind), down to sample code for the auth middleware and the store controller. Matching it meant the implementation could be checked directly against what the brief's authors had in mind, rather than a different but equally valid stack.
+
+**Why JavaScript, not TypeScript.** The reference snippets are plain `.js` and `.jsx`. Diverging into TypeScript would have meant translating every sample rather than following it, for a two day deadline where that translation buys little.
+
+**Why one Vercel project instead of two.** The frontend and backend deploy from a single project: the Vite build is served as static files, and the entire Express app runs as one serverless function mounted at `/api` (`api/index.js` re-exports the app built in `backend/src/app.js`, which never calls `listen`, `backend/src/server.js` is the only thing that does, for local development). One origin means no CORS configuration, one URL to hand a reviewer, and one deploy that cannot drift out of sync with itself. `backend/` has no `package.json` of its own on purpose; its dependencies live in the root manifest so nothing in the repo looks like a second standalone app, which is what a first attempt at splitting frontend and backend into separate Vercel projects produced by accident.
+
+**Why the rating table has one composite unique constraint.** `Rating` carries `@@unique([userId, storeId])`. That single line is what turns "submit a rating" and "modify a rating" into one `upsert` call rather than a read followed by a branch, and it makes a duplicate row impossible at the database level, not just in application logic.
+
+**Why averages are computed, not stored.** An `overallRating` column would need to be kept in sync on every insert, update, and delete of a rating, and could quietly drift if any code path forgot to update it. Computing it on read from the `ratings` relation means it is always correct and there is one less piece of state to keep consistent.
+
+**Why sorting is whitelisted.** `buildOrderBy()` in `backend/src/utils/query.js` checks the requested `sortBy` value against an allowed list of column names before it reaches Prisma. A query string can choose among the columns a table actually displays; it cannot reach an arbitrary field, which closes off a class of information disclosure bugs disguised as a sort feature.
+
+**Why login failures are deliberately vague.** A wrong email and a wrong password return the same message. Distinguishing them would let the endpoint be used to discover which email addresses are registered.
+
+**Why signup cannot mint an administrator.** Public registration accepts a `role` of `NORMAL_USER` or `STORE_OWNER` only; a request asking for `ADMIN` is rejected by validation, and the controller narrows the value a second time before it reaches the database, so the rule holds even if the validation layer were ever bypassed.
+
+**Why store creation has two paths.** The brief's Administrator role explicitly adds stores, and that is fully implemented. A store owner can also create their own store profile from their dashboard, live immediately with no approval step, since requiring an administrator to hand-enter every business's details before it can be rated does not reflect how either role would actually want to use the product. Both paths write the identical row: a self created store is immediately searchable, rateable, and visible in the admin table with its owner and rating attached. This is additive; it does not replace or gate the administrator's path.
+
+**Why the Prisma client is a singleton on `globalThis`.** `node --watch` in development and a warm serverless container on Vercel both reload the module far more often than a typical long-running server would. Without the cache, each reload opens a fresh connection pool, and Postgres's connection limit is exhausted within a handful of hot reloads.
+
+**Design system.** The interface deliberately avoids a generic component-library look: flat white and zinc surfaces, hairline borders instead of drop shadows, 6px corner radii, a near-black for primary actions, and a single vermillion accent used sparingly for links and active states. Tokens live at the top of `frontend/src/index.css`. `SortableTable.jsx` is the one component built to be reused across all four sortable tables in the app, rather than four separate table implementations.
+
 ---
 
 ## Tech stack
@@ -59,12 +258,6 @@ Built for the Roxiler Systems FullStack Intern Coding Challenge.
 - Sorting on that table
 - Log out
 
-### Two ways a store gets listed
-
-The brief asks for stores to be added by the administrator, and that path is fully implemented on the admin stores page. Store owners can also list their own store from their dashboard, which saves an administrator from doing data entry for every new business.
-
-Both routes write the same row, so a self created store is immediately visible in the user listing, searchable by name and address, rateable, and present in the admin store table with its owner and rating attached. There is deliberately no approval queue.
-
 ---
 
 ## Form validations
@@ -96,7 +289,7 @@ Created by the seed script. Every password satisfies the rules above.
 
 All five seeded store owners share `Owner@1234` and all six seeded normal users share `User@1234`. The login screen has one click buttons that fill these in.
 
-`farhan.owner@storerate.com` deliberately has no store, so the Add Store form always has a selectable owner to demonstrate with.
+`farhan.owner@storerate.com` deliberately has no store, so the Add Store form always has a selectable owner to demonstrate with, and the self service setup screen has an account ready to show.
 
 ---
 
@@ -202,6 +395,8 @@ Without it, `api/index.js` would only answer the bare `/api` path. The rewrite f
 
 `backend/src/app.js` builds the Express app without calling `listen`. Two entry points import it: `backend/src/server.js` for local development, and `api/index.js` for Vercel. An Express app is already a `(req, res)` handler, which is what the Vercel Node runtime expects.
 
+`backend/` intentionally has no `package.json` of its own; its dependencies live in the root manifest. Vercel's monorepo detection otherwise treats any nested folder with its own `package.json` and a recognizable framework dependency as a second, separately deployable app, which splits one project into two that can never agree with a single `vercel.json`.
+
 ---
 
 ## Project structure
@@ -230,6 +425,7 @@ store-rating-app/
 │       ├── pages/                One page per route
 │       ├── App.jsx               Routes and guards
 │       └── index.css             Design tokens and component classes
+├── docs/screenshots/             Images used in this README
 ├── vercel.json
 └── package.json                  npm workspaces
 ```
@@ -299,24 +495,11 @@ All routes are prefixed with `/api`. Every route except signup, login and health
 
 ---
 
-## Implementation notes
-
-- **Sorting is whitelisted.** `buildOrderBy` in `backend/src/utils/query.js` checks the requested column against an allowed list before it reaches Prisma, so a query string cannot order by an arbitrary field.
-- **Rating sorting happens in memory.** An average is a computed aggregate rather than a stored column. Unrated stores sink to the bottom in both directions instead of being treated as zero.
-- **Password hashes never leave the server.** Every controller selects explicit fields rather than returning the whole record.
-- **Login failures are deliberately vague.** A wrong email and a wrong password produce the same message, so the endpoint cannot be used to discover which addresses are registered.
-- **Signup cannot mint an administrator.** Public registration accepts only `NORMAL_USER` or `STORE_OWNER`. A request asking for `ADMIN` is rejected outright by validation, and the controller narrows the value a second time before it reaches the database. Only an existing administrator can create privileged accounts.
-- **A store owner owns at most one store.** The unique `ownerId` enforces it in the schema, and both the admin and the self service paths check first so a second attempt returns a clear conflict rather than a raw constraint error.
-- **Every store needs an owner.** The Add Store form lists only store owners who do not already manage one. If that list is empty it points the administrator at the users page to create one first.
-- **The Prisma client is cached on `globalThis`.** Both `node --watch` in development and warm serverless containers on Vercel would otherwise open a new connection pool on each reload and exhaust the database connection limit.
-- **Design.** The interface follows a flat system: white and zinc surfaces, hairline borders instead of drop shadows, 6px radii, a near black for primary actions and a vermillion accent used sparingly. Tokens live at the top of `frontend/src/index.css`.
-
----
-
 ## Testing
 
-Verified end to end against a live database before deployment:
+Verified end to end against the live production deployment, not just locally:
 
-- 110 automated API checks: 79 covering validation, authentication, role based access control, filtering, sorting, the rating upsert and the password update flow, plus 31 covering store owner signup, self service store creation and editing, visibility of a new store to normal users, and access control on the new endpoints
+- 108 automated API checks: 79 covering validation, authentication, role based access control, filtering, sorting, the rating upsert and the password update flow, plus 29 covering store owner signup, self service store creation and editing, visibility of a new store to normal users, and access control on the new endpoints
 - A manual walkthrough of all three roles in the browser, confirming search by name and address, submitting and modifying a rating, both sort directions on every table, the role filter, the redirect that pushes a normal user away from an administrator route, and session survival across a page refresh
 - A manual walkthrough of the full store owner journey: registering as a store owner, creating the store profile, then finding and rating that new store from a normal user account
+- The production database is reseeded to the clean demo dataset described above after every test run
