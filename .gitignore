@@ -12,3 +12,11 @@ Thumbs.db
 
 *.log
 npm-debug.log*
+
+.vercel
+.env*
+
+# Vercel integration tooling artifacts (not part of the app)
+.agents/
+.claude/
+skills-lock.json

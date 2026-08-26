@@ -113,7 +113,7 @@ All five seeded store owners share `Owner@1234` and all six seeded normal users 
 npm install
 ```
 
-This installs both workspaces and runs `prisma generate`.
+This installs the frontend workspace and the backend dependencies at the root, then runs `prisma generate`.
 
 ### 2. Configure the environment
 
