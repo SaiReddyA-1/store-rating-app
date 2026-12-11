@@ -15,7 +15,8 @@
     "postinstall": "prisma generate --schema=backend/prisma/schema.prisma",
     "db:push": "prisma db push --schema=backend/prisma/schema.prisma",
     "db:studio": "prisma studio --schema=backend/prisma/schema.prisma",
-    "db:seed": "node backend/prisma/seed.js"
+    "db:seed": "node backend/prisma/seed.js",
+    "test": "cd backend && node --test"
   },
   "dependencies": {
     "@prisma/client": "^6.3.1",
