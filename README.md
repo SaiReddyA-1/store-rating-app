@@ -503,3 +503,7 @@ Verified end to end against the live production deployment, not just locally:
 - A manual walkthrough of all three roles in the browser, confirming search by name and address, submitting and modifying a rating, both sort directions on every table, the role filter, the redirect that pushes a normal user away from an administrator route, and session survival across a page refresh
 - A manual walkthrough of the full store owner journey: registering as a store owner, creating the store profile, then finding and rating that new store from a normal user account
 - The production database is reseeded to the clean demo dataset described above after every test run
+
+### Unit and integration tests
+
+`npm test` runs 26 tests with the Node built in runner (no extra dependency): query helpers, JWT and role guards, input validation rules, and the real Express app on an ephemeral port. They run in CI on every push (`.github/workflows/ci.yml`). The system design, request pipeline and trade-offs are written up in [ARCHITECTURE.md](ARCHITECTURE.md).
